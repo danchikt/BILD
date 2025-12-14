@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catroid to APK Converter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 5px solid #3498db;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .info-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-box i {
+            font-size: 2.5rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .info-box h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .upload-area {
+            border: 3px dashed #3498db;
+            border-radius: 20px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8f9fa;
+            margin: 40px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background: #e3f2fd;
+            border-color: #2980b9;
+        }
+
+        .upload-area.drag-over {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+
+        .upload-area h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .upload-area p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .file-input-label:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .file-requirements {
+            margin-top: 20px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .result-container, .error-container {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .result-success, .result-error {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 50px;
+            border-top: 5px solid #2ecc71;
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.1);
+        }
+
+        .result-error {
+            border-top-color: #e74c3c;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.1);
+        }
+
+        .result-success i, .result-error i {
+            font-size: 5rem;
+            margin-bottom: 25px;
+        }
+
+        .result-success i {
+            color: #2ecc71;
+        }
+
+        .result-error i {
+            color: #e74c3c;
+        }
+
+        .download-btn, .try-again-btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .try-again-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .download-btn:hover, .try-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .social-section {
+            background: #2c3e50;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .social-section h3 {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .social-link:hover {
+            background: #3498db;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .footer {
+            background: #1a252f;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 5px solid #3498db;
+        }
+
+        .footer-content p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .footer-note {
+            color: #95a5a6;
+            font-size: 0.9rem;
+            margin: 20px 0;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 25px;
+        }
+
+        .footer-links a {
+            color: #3498db;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #2980b9;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+            }
+            
+            .social-links {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .info-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <header class="header">
+            <h1><i class="fas fa-robot"></i> Catroid to APK Converter</h1>
+            <p>Преобразуйте ваши проекты Catroid (.catrobat) в установочные APK файлы</p>
+        </header>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Информационная панель -->
+            <div class="info-panel">
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Как это работает?</h3>
+                    <p>1. Загрузите файл .catrobat</p>
+                    <p>2. Система автоматически сконвертирует его в APK</p>
+                    <p>3. Скачайте готовый файл на свое устройство</p>
+                </div>
+                <div class="info-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Важная информация</h3>
+                    <p>• Файлы обрабатываются на сервере Pocket Code</p>
+                    <p>• Конверсия может занять несколько минут</p>
+                    <p>• APK совместимы с Android 5.0+</p>
+                </div>
+            </div>
+
+            <!-- Зона загрузки -->
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <h3>Перетащите файл .catrobat сюда</h3>
+                <p>или</p>
+                <label for="fileInput" class="file-input-label">
+                    <i class="fas fa-folder-open"></i> Выберите файл
+                </label>
+                <input type="file" id="fileInput" accept=".catrobat" hidden>
+                <p class="file-requirements">Поддерживаются только файлы .catrobat (максимальный размер: 50MB)</p>
+            </div>
+
+            <!-- Прогресс бар -->
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text" id="progressText">Начало конвертации...</p>
+            </div>
+
+            <!-- Результат -->
+            <div class="result-container" id="resultContainer" style="display: none;">
+                <div class="result-success">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Конвертация завершена успешно!</h3>
+                    <p>Ваш APK файл готов к скачиванию</p>
+                    <button class="download-btn" id="downloadBtn">
+                        <i class="fas fa-download"></i> Скачать APK
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ошибка -->
+            <div class="error-container" id="errorContainer" style="display: none;">
+                <div class="result-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h3 id="errorTitle">Ошибка конвертации</h3>
+                    <p id="errorMessage"></p>
+                    <button class="try-again-btn" id="tryAgainBtn">Попробовать снова</button>
+                </div>
+            </div>
+
+            <!-- Социальные ссылки -->
+            <div class="social-section">
+                <h3><i class="fas fa-share-alt"></i> Мои социальные сети</h3>
+                <div class="social-links">
+                    <a href="https://github.com" target="_blank" class="social-link">
+                        <i class="fab fa-github"></i> GitHub
+                    </a>
+                    <a href="https://vk.com" target="_blank" class="social-link">
+                        <i class="fab fa-vk"></i> VK
+                    </a>
+                    <a href="https://telegram.org" target="_blank" class="social-link">
+                        <i class="fab fa-telegram"></i> Telegram
+                    </a>
+                    <a href="https://youtube.com" target="_blank" class="social-link">
+                        <i class="fab fa-youtube"></i> YouTube
+                    </a>
+                    <a href="https://discord.com" target="_blank" class="social-link">
+                        <i class="fab fa-discord"></i> Discord
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <!-- Подвал -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p><i class="far fa-copyright"></i> Все права защищены. 2025</p>
+                <p class="footer-note">Этот сайт использует API Pocket Code для конвертации файлов</p>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-shield-alt"></i> Политика конфиденциальности</a>
+                    <a href="#"><i class="fas fa-file-contract"></i> Условия использования</a>
+                    <a href="#"><i class="fas fa-envelope"></i> Контакты</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы DOM
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const resultContainer = document.getElementById('resultContainer');
+            const errorContainer = document.getElementById('errorContainer');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const tryAgainBtn = document.getElementById('tryAgainBtn');
+            const errorTitle = document.getElementById('errorTitle');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Переменные состояния
+            let currentFile = null;
+
+            // Обработчики drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() {
+                uploadArea.classList.add('drag-over');
+            }
+
+            function unhighlight() {
+                uploadArea.classList.remove('drag-over');
+            }
+
+            // Обработка drop файла
+            uploadArea.addEventListener('drop', handleDrop, false);
+            fileInput.addEventListener('change', handleFileSelect, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+
+            function handleFileSelect(e) {
+                const files = e.target.files;
+                handleFiles(files);
+            }
+
+            // Обработка выбранных файлов
+            function handleFiles(files) {
+                if (files.length === 0) return;
+
+                const file = files[0];
+                
+                // Проверка расширения файла
+                if (!file.name.toLowerCase().endsWith('.catrobat')) {
+                    showError('Неверный формат файла', 'Пожалуйста, выберите файл с расширением .catrobat');
+                    return;
+                }
+
+                // Проверка размера файла (50MB максимум)
+                if (file.size > 50 * 1024 * 1024) {
+                    showError('Файл слишком большой', 'Максимальный размер файла: 50MB');
+                    return;
+                }
+
+                currentFile = file;
+                startConversion(file);
+            }
+
+            // Запуск конвертации
+            function startConversion(file) {
+                // Скрыть зону загрузки, показать прогресс
+                uploadArea.style.display = 'none';
+                progressContainer.style.display = 'block';
+                errorContainer.style.display = 'none';
+                resultContainer.style.display = 'none';
+
+                // Имитация процесса конвертации
+                simulateConversion(file);
+            }
+
+            // Имитация конвертации (в реальном проекте здесь будет работа с API)
+            function simulateConversion(file) {
+                let progress = 0;
+                
+                // Шаг 1: Загрузка файла
+                progressText.textContent = 'Загрузка файла на сервер...';
+                simulateProgress(20, 1000).then(() => {
+                    // Шаг 2: Проверка файла
+                    progressText.textContent = 'Проверка файла...';
+                    return simulateProgress(40, 1500);
+                }).then(() => {
+                    // Шаг 3: Конвертация в APK
+                    progressText.textContent = 'Конвертация в APK...';
+                    return simulateProgress(70, 2000);
+                }).then(() => {
+                    // Шаг 4: Создание установочного пакета
+                    progressText.textContent = 'Создание установочного пакета...';
+                    return simulateProgress(90, 1500);
+                }).then(() => {
+                    // Шаг 5: Завершение
+                    progressText.textContent = 'Завершение процесса...';
+                    return simulateProgress(100, 500);
+                }).then(() => {
+                    // Показать результат
+                    showResult(file);
+                }).catch(error => {
+                    showError('Ошибка конвертации', error.message);
+                });
+            }
+
+            function simulateProgress(targetPercent, duration) {
+                return new Promise((resolve) => {
+                    const startPercent = parseInt(progressFill.style.width) || 0;
+                    const increment = (targetPercent - startPercent) / (duration / 50);
+                    let currentPercent = startPercent;
+
+                    const interval = setInterval(() => {
+                        currentPercent += increment;
+                        if (currentPercent >= targetPercent) {
+                            currentPercent = targetPercent;
+                            clearInterval(interval);
+                            resolve();
+                        }
+                        progressFill.style.width = currentPercent + '%';
+                    }, 50);
+                });
+            }
+
+            // Показать результат успешной конвертации
+            function showResult(file) {
+                progressContainer.style.display = 'none';
+                resultContainer.style.display = 'block';
+
+                // Настройка кнопки скачивания
+                downloadBtn.onclick = function() {
+                    // В реальном проекте здесь будет ссылка на скачивание реального APK
+                    alert(`APK файл "${file.name.replace('.catrobat', '.apk')}" готов к скачиванию!\n\nВ реальной реализации здесь будет ссылка на скачивание через Pocket Code API.`);
+                    
+                    // Имитация скачивания
+                    const blob = new Blob(['Это имитация APK файла. В реальном проекте здесь будет бинарный файл APK.'], 
+                        { type: 'application/vnd.android.package-archive' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = file.name.replace('.catrobat', '.apk');
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                };
+            }
+
+            // Показать ошибку
+            function showError(title, message) {
+                progressContainer.style.display = 'none';
+                resultContainer.style.display = 'none';
+                errorContainer.style.display = 'block';
+                
+                errorTitle.textContent = title;
+                errorMessage.textContent = message;
+                
+                // Показать зону загрузки снова
+                uploadArea.style.display = 'block';
+            }
+
+            // Кнопка "Попробовать снова"
+            tryAgainBtn.addEventListener('click', function() {
+                errorContainer.style.display = 'none';
+                uploadArea.style.display = 'block';
+                fileInput.value = '';
+                progressFill.style.width = '0%';
+            });
+
+            // Клик по зоне загрузки
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            // Социальные ссылки - добавьте свои реальные ссылки
+            const socialLinks = document.querySelectorAll('.social-link');
+            
+            // Пример замены ссылок (замените на свои)
+            const socialUrls = [
+                'https://github.com/ваш-профиль',
+                'https://vk.ru/club234559686',
+                'https://t.me/simulstud',
+                'https://www.youtube.com/@Portalstudio-f6j'
+                
+            ];
+
+            socialLinks.forEach((link, index) => {
+                if (index < socialUrls.length) {
+                    link.href = socialUrls[index];
+                }
+            });
+
+            // Инициализация
+            progressFill.style.width = '0%';
+        });
+    </script>
+</body>
+</html>
+``
+  
